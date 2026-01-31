@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-Powered Quality Control | Smart Manufacturing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #00d4ff;
+      --primary-dim: rgba(0, 212, 255, 0.15);
+      --secondary: #1a1a2e;
+      --bg: #0d0d14;
+      --surface: #16162a;
+      --surface-glass: rgba(22, 22, 42, 0.7);
+      --text: #e8e8f0;
+      --text-muted: #8888a0;
+      --pass: #00ff88;
+      --pass-dim: rgba(0, 255, 136, 0.2);
+      --fail: #ff4757;
+      --fail-dim: rgba(255, 71, 87, 0.2);
+      --warn: #ffa502;
+      --radius: 1rem;
+      --radius-lg: 1.5rem;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --transition: 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ----- Layout ----- */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      width: 100%;
+    }
+
+    section {
+      padding: 4rem 0;
+      scroll-margin-top: 2rem;
+      width: 100%;
+    }
+
+    section .container {
+      display: block;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, var(--primary), #00a8cc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      max-width: 600px;
+    }
+
+    /* ----- Hero ----- */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      background: radial-gradient(ellipse 80% 50% at 50% 0%, var(--primary-dim), transparent 60%);
+    }
+
+    .hero-content h1 {
+      font-size: clamp(1.75rem, 5vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .hero-content p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.75rem;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: transform var(--transition), box-shadow var(--transition);
+      text-decoration: none;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 212, 255, 0.3);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #00a8cc);
+      color: var(--bg);
+    }
+
+    .btn-secondary {
+      background: var(--surface-glass);
+      color: var(--primary);
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    /* ----- Glass cards ----- */
+    .card {
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* ----- Inspection Section (CORE) ----- */
+    .inspection {
+      background: linear-gradient(180deg, transparent, var(--primary-dim) 20%, transparent);
+    }
+
+    .inspection-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+      width: 100%;
+    }
+
+    @media (max-width: 900px) {
+      .inspection-grid {
+        grid-template-columns: 1fr;
+        max-width: 100%;
+      }
+    }
+
+    /* Upload + Camera in one row */
+    .inspection-upload-camera-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .inspection-upload-camera-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .inspection-upload-camera-row .card {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 0;
+    }
+
+    .inspection-upload-camera-row .card label {
+      margin-bottom: 0.5rem;
+    }
+
+    .inspection-upload-camera-row .preview-area {
+      margin-bottom: 0.75rem;
+    }
+
+    .inspection-upload-camera-row .card-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0;
+    }
+
+    .inspection-upload-camera-row .card-actions .btn {
+      flex: 1;
+    }
+
+    .inspection-upload-camera-row .file-input-wrap {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .inspection-upload-camera-row .file-input-wrap input[type="file"] {
+      width: 100%;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0.5rem 0;
+      cursor: pointer;
+    }
+
+    .inspection-inputs .card {
+      margin-bottom: 1rem;
+    }
+
+    .inspection-inputs label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: var(--text-muted);
+    }
+
+    .preview-area {
+      aspect-ratio: 4/3;
+      background: var(--surface);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 2px dashed rgba(0, 212, 255, 0.3);
+      margin-bottom: 1rem;
+    }
+
+    .preview-area img,
+    .preview-area video {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .preview-area canvas {
+      display: none;
+    }
+
+    .preview-placeholder {
+      color: var(--text-muted);
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .btn-inspect {
+      width: 100%;
+      padding: 1rem;
+      font-size: 1rem;
+      background: linear-gradient(135deg, var(--primary), #00a8cc);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--radius);
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity var(--transition), transform var(--transition);
+    }
+
+    .btn-inspect:hover:not(:disabled) {
+      opacity: 0.95;
+      transform: scale(1.02);
+    }
+
+    .btn-inspect:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .result-card {
+      position: sticky;
+      top: 2rem;
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .result-card.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .result-badge {
+      display: inline-block;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .result-badge.pass {
+      background: var(--pass-dim);
+      color: var(--pass);
+      border: 1px solid var(--pass);
+    }
+
+    .result-badge.fail {
+      background: var(--fail-dim);
+      color: var(--fail);
+      border: 1px solid var(--fail);
+    }
+
+    .result-confidence {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .result-meta {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .result-action {
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .result-action.approve {
+      background: var(--pass-dim);
+      color: var(--pass);
+    }
+
+    .result-action.rework {
+      background: rgba(255, 165, 2, 0.2);
+      color: var(--warn);
+    }
+
+    .result-action.reject {
+      background: var(--fail-dim);
+      color: var(--fail);
+    }
+
+    .solution-box {
+      margin-top: 1.25rem;
+      padding: 1rem 1.1rem;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border-left: 4px solid var(--primary);
+      font-size: 0.9rem;
+    }
+
+    .solution-box h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .solution-box ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .solution-box li {
+      color: var(--text-muted);
+      padding: 0.35rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      line-height: 1.45;
+    }
+
+    .solution-box li:last-child {
+      border-bottom: none;
+    }
+
+    .solution-box li strong {
+      color: var(--text);
+    }
+
+    .btn-speak {
+      margin-top: 0.75rem;
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      background: var(--primary-dim);
+      color: var(--primary);
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-speak:hover {
+      background: rgba(0, 212, 255, 0.25);
+    }
+
+    .processing-overlay {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1rem;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .processing-overlay.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--primary-dim);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ----- Dashboard ----- */
+    .dashboard {
+      padding-bottom: 4rem;
+    }
+
+    .dashboard .section-subtitle {
+      margin-bottom: 2rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: border-color var(--transition), transform var(--transition);
+    }
+
+    .kpi-card:hover {
+      border-color: rgba(0, 212, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .kpi-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .dashboard-chart-row {
+      width: 100%;
+      margin-bottom: 2rem;
+    }
+
+    .dashboard-chart-row .chart-card {
+      width: 100%;
+    }
+
+    .dashboard-table-card {
+      width: 100%;
+    }
+
+    .chart-card {
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .chart-title {
+      font-weight: 600;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+
+    /* Bar chart */
+    .bar-chart-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .bar-chart-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .bar-chart-label {
+      width: 100px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .bar-chart-track {
+      flex: 1;
+      height: 24px;
+      background: var(--surface);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-chart-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .bar-chart-fill.scratch {
+      background: var(--primary);
+    }
+
+    .bar-chart-fill.crack {
+      background: var(--fail);
+    }
+
+    .bar-chart-fill.misalignment {
+      background: var(--warn);
+    }
+
+    .bar-chart-fill.dent {
+      background: #a55eea;
+    }
+
+    .bar-chart-value {
+      width: 36px;
+      text-align: right;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .logs-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface-glass);
+    }
+
+    .logs-table th,
+    .logs-table td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .logs-table th {
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .logs-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .logs-table tr:hover td {
+      background: rgba(0, 212, 255, 0.05);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .status-pill.pass {
+      background: var(--pass-dim);
+      color: var(--pass);
+    }
+
+    .status-pill.fail {
+      background: var(--fail-dim);
+      color: var(--fail);
+    }
+
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--pass);
+      border-radius: 50%;
+      margin-right: 0.5rem;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    /* Footer */
+    footer {
+      padding: 2rem 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 1. Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <h1>AI-Powered Quality Control for Smart Manufacturing</h1>
+        <p>Upload or capture product images to instantly detect defects.</p>
+        <div class="hero-btns">
+          <a href="#inspection" class="btn btn-primary">Start Inspection</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Image Inspection (CORE) -->
+  <section id="inspection" class="inspection">
+    <div class="container">
+      <h2 class="section-title">Image Inspection</h2>
+      <p class="section-subtitle">Upload an image or use your camera. Our AI will analyze it for defects and suggest an
+        action.</p>
+
+      <div class="inspection-grid">
+        <div class="inspection-inputs">
+          <div class="inspection-upload-camera-row">
+            <div class="card">
+              <label>Upload image</label>
+              <div class="preview-area" id="previewArea">
+                <span class="preview-placeholder">No image selected. Upload or capture below.</span>
+              </div>
+              <div class="card-actions">
+                <div class="file-input-wrap">
+                  <input type="file" id="fileInput" accept="image/*">
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <label>Live camera capture</label>
+              <div class="preview-area" id="cameraPreview">
+                <span class="preview-placeholder">Click "Start camera" to capture a frame.</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-secondary" id="startCameraBtn">Start camera</button>
+                <button type="button" class="btn btn-primary" id="captureBtn" disabled>Capture frame</button>
+              </div>
+            </div>
+          </div>
+          <div class="processing-overlay active" id="processingOverlay" style="display: none;">
+            <div class="spinner"></div>
+            <span>AI is analyzing...</span>
+          </div>
+          <button type="button" class="btn-inspect" id="inspectBtn" disabled>Inspect image</button>
+        </div>
+
+        <div class="card result-card" id="resultCard">
+          <div id="resultContent">
+            <p style="color: var(--text-muted);">Run an inspection to see the result here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Dashboard -->
+  <section id="dashboard" class="dashboard">
+    <div class="container">
+      <h2 class="section-title">Quality Control Dashboard</h2>
+      <p class="section-subtitle"><span class="live-dot"></span> Simulated real-time data. KPIs and charts update
+        periodically.</p>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Inspections</div>
+          <div class="kpi-value" id="kpiTotal">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Defects Detected</div>
+          <div class="kpi-value" id="kpiDefects">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Defect Rate (%)</div>
+          <div class="kpi-value" id="kpiRate">0%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Machine Health Score</div>
+          <div class="kpi-value" id="kpiHealth">0%</div>
+        </div>
+      </div>
+
+      <div class="dashboard-chart-row">
+        <div class="chart-card">
+          <div class="chart-title">Defects by category</div>
+          <div class="bar-chart-wrap" id="barChart"></div>
+        </div>
+      </div>
+
+      <div class="chart-card dashboard-table-card">
+        <div class="chart-title">Recent inspection logs</div>
+        <div class="table-wrap">
+          <table class="logs-table">
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Result</th>
+                <th>Confidence</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container" style="text-align: center;">AI-Powered Quality Control for Smart Manufacturing — Hackathon
+      Demo</div>
+  </footer>
+
+  <!-- Hidden canvas for capture -->
+  <canvas id="captureCanvas" style="display: none;"></canvas>
+
+  <!-- Teachable Machine: TensorFlow.js + Image model -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+  <script>
+    // ==========================================
+    // 1. CONFIGURATION
+    // ==========================================
+    const TEACHABLE_MACHINE_URL = 'https://teachablemachine.withgoogle.com/models/id5tjucKT/';
+    const GEMINI_API_KEY = 'AIzaSyBCEYaUJy2ZVGDnT6Eo5s7WPgFXxZ5wOg0';
+
+    // Solutions shown when a defect class is detected (class name -> list of tips)
+    const DEFECT_SOLUTIONS = {
+      'Screen Cracks': [
+        'Check damage – Lines, black spots, or no display means the screen is broken.',
+        'Temporary fix – Use an external monitor or TV with HDMI.',
+        'Tape/screen protector – Only prevents crack from spreading, doesn\'t fix it.',
+        'Best solution – Replace the full laptop screen (LCD/LED panel).',
+        'Cost – Usually $50–300, depends on model and screen type.',
+        'Not worth repairing? – Use external monitor or buy a new laptop.'
+      ],
+      'Broken Laptop': [
+        'Save your data – Remove SSD/HDD and use USB enclosure.',
+        'Don\'t repair if – Motherboard + screen are damaged (too costly).',
+        'Sell for parts – RAM, SSD, charger, etc.',
+        'Buy new/refurbished – Laptop and reuse old SSD.'
+      ],
+      'Defected Phone': [
+        'Phone display damaged – Replace full display.',
+        'Touch not working – Display replacement needed.',
+        'Black or flickering screen – New display required.',
+        'Minor screen crack – Tempered glass (temporary fix).',
+        'Display lines/spots – Panel replacement only solution.'
+      ],
+      'Back Panel Damage': [
+        'Back panel cracked (glass) – Replace back panel.',
+        'Back panel loose/bent – Panel replacement required.',
+        'Minor back damage – Use protective back cover.',
+        'Use original/OEM parts – For safety.',
+        'Repair cost > 50% phone value – Don\'t repair.'
+      ]
+    };
+
+    // ==========================================
+    // 2. STATE & VARIABLES
+    // ==========================================
+    let currentImageDataUrl = null;
+    let cameraStream = null;
+    let inspectionLogs = [];
+    let tmModel = null;
+    let tmModelReady = false;
+    let lastSolutionSpeechText = '';
+    let barChartData = { Scratch: 0, Crack: 0, Misalignment: 0, Dent: 0 };
+    let kpiTotal = 0, kpiDefects = 0;
+
+    // DOM Elements
+    const fileInput = document.getElementById('fileInput');
+    const previewArea = document.getElementById('previewArea');
+    const cameraPreview = document.getElementById('cameraPreview');
+    const startCameraBtn = document.getElementById('startCameraBtn');
+    const captureBtn = document.getElementById('captureBtn');
+    const inspectBtn = document.getElementById('inspectBtn');
+    const processingOverlay = document.getElementById('processingOverlay');
+    const resultCard = document.getElementById('resultCard');
+    const resultContent = document.getElementById('resultContent');
+    const captureCanvas = document.getElementById('captureCanvas');
+
+    // ==========================================
+    // 3. TEACHABLE MACHINE INTEGRATION
+    // ==========================================
+
+    async function loadTeachableMachineModel() {
+      if (typeof tmImage === 'undefined') {
+        console.warn('Teachable Machine library not loaded yet.');
+        return;
+      }
+      try {
+        const modelURL = TEACHABLE_MACHINE_URL + 'model.json';
+        const metadataURL = TEACHABLE_MACHINE_URL + 'metadata.json';
+        tmModel = await tmImage.load(modelURL, metadataURL);
+        tmModelReady = true;
+        console.log('Teachable Machine model loaded.');
+      } catch (err) {
+        console.error('Teachable Machine load error:', err);
+      }
+    }
+
+    function imageFromDataUrl(dataUrl) {
+      return new Promise(function (resolve, reject) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function () { resolve(img); };
+        img.onerror = reject;
+        img.src = dataUrl;
+      });
+    }
+
+    async function analyzeWithTeachableMachine(imageDataUrl) {
+      if (!tmModelReady || !tmModel) {
+        alert('Teachable Machine model is still loading. Please wait a moment and try again.');
+        return null;
+      }
+      try {
+        const img = await imageFromDataUrl(imageDataUrl);
+        const prediction = await tmModel.predict(img);
+        if (!prediction || prediction.length === 0) return null;
+
+        const sorted = prediction.slice().sort(function (a, b) { return b.probability - a.probability; });
+        const top = sorted[0];
+        const confidence = Math.round(top.probability * 100);
+        const className = top.className.trim();
+
+        const passLabels = ['Good Laptop', 'Good Phone'];
+        const pass = passLabels.includes(className);
+        const action = pass ? 'Approve' : (confidence >= 70 ? 'Reject' : 'Rework');
+
+        return {
+          pass: pass,
+          confidence: confidence,
+          defectType: pass ? null : className,
+          action: action,
+          allPredictions: prediction
+        };
+      } catch (err) {
+        console.error('Teachable Machine predict error:', err);
+        alert('Inspection failed. See console for details.');
+        return null;
+      }
+    }
+
+    // ==========================================
+    // 4. GEMINI API INTEGRATION (fallback)
+    // ==========================================
+
+    // Helper: Remove "data:image/jpeg;base64," prefix
+    function getBase64String(dataUrl) {
+      return dataUrl.split(',')[1];
+    }
+
+    async function analyzeWithGemini(imageDataUrl) {
+      if (GEMINI_API_KEY === 'PASTE_YOUR_KEY_HERE' || !GEMINI_API_KEY) {
+        alert("Setup Error: Please open the code and paste your API Key into the 'GEMINI_API_KEY' variable.");
+        return null;
+      }
+
+      const model = 'gemini-1.5-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
+
+      // Prompt Engineering: Instruct Gemini to act as an inspector and return strict JSON
+      const prompt = `
+        You are an expert Manufacturing Quality Control AI. 
+        Analyze the provided image for defects.
+        
+        Tasks:
+        1. Identify if there is a defect (e.g., Scratch, Crack, Dent, Misalignment, Discoloration).
+        2. If no defect is visible, mark it as clean/pass.
+        3. Estimate a confidence score (0-100).
+        4. Recommend an action: "Approve", "Rework", or "Reject".
+        
+        CRITICAL: Return ONLY valid JSON in this format (no markdown code blocks):
+        {
+          "pass": boolean, 
+          "confidence": number,
+          "defectType": "string (or null if pass)", 
+          "action": "string"
+        }
+      `;
+
+      const base64Image = getBase64String(imageDataUrl);
+
+      const payload = {
+        contents: [{
+          parts: [
+            { text: prompt },
+            {
+              inline_data: {
+                mime_type: "image/jpeg",
+                data: base64Image
+              }
+            }
+          ]
+        }]
+      };
+
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          const errData = await response.json();
+          throw new Error(errData.error?.message || response.statusText);
+        }
+
+        const data = await response.json();
+        const textResponse = data.candidates[0].content.parts[0].text;
+
+        // Clean markdown backticks if Gemini includes them
+        const jsonStr = textResponse.replace(/```json|```/g, '').trim();
+        return JSON.parse(jsonStr);
+
+      } catch (error) {
+        console.error("Gemini API Error:", error);
+        alert("Inspection Failed. See console for details.");
+        return null;
+      }
+    }
+
+    // ==========================================
+    // 4. EVENT LISTENERS & UI LOGIC
+    // ==========================================
+
+    // File Upload Handler
+    fileInput.addEventListener('change', function () {
+      const file = this.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        currentImageDataUrl = e.target.result;
+        previewArea.innerHTML = '<img src="' + currentImageDataUrl + '" alt="Preview">';
+        inspectBtn.disabled = false;
+        resetResult();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Camera Handlers
+    startCameraBtn.addEventListener('click', function () {
+      if (cameraStream) {
+        stopCamera();
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+        .then(function (stream) {
+          cameraStream = stream;
+          const video = document.createElement('video');
+          video.srcObject = stream;
+          video.autoplay = true;
+          video.playsInline = true;
+          cameraPreview.innerHTML = '';
+          cameraPreview.appendChild(video);
+          captureBtn.disabled = false;
+          startCameraBtn.textContent = 'Stop camera';
+        })
+        .catch(function (err) {
+          console.error(err);
+          cameraPreview.innerHTML = '<span class="preview-placeholder">Camera access denied or unavailable.</span>';
+        });
+    });
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      cameraPreview.innerHTML = '<span class="preview-placeholder">Click "Start camera" to capture a frame.</span>';
+      captureBtn.disabled = true;
+      startCameraBtn.textContent = 'Start camera';
+    }
+
+    captureBtn.addEventListener('click', function () {
+      const video = cameraPreview.querySelector('video');
+      if (!video || !cameraStream) return;
+
+      captureCanvas.width = video.videoWidth;
+      captureCanvas.height = video.videoHeight;
+      const ctx = captureCanvas.getContext('2d');
+      ctx.drawImage(video, 0, 0);
+
+      currentImageDataUrl = captureCanvas.toDataURL('image/jpeg', 0.9);
+      previewArea.innerHTML = '<img src="' + currentImageDataUrl + '" alt="Captured">';
+      inspectBtn.disabled = false;
+      resetResult();
+    });
+
+    // Inspect Button: uses Teachable Machine (upload or camera image)
+    inspectBtn.addEventListener('click', async function () {
+      if (!currentImageDataUrl) return;
+
+      // UI: Show loading
+      processingOverlay.classList.add('active');
+      processingOverlay.style.display = 'flex';
+      inspectBtn.disabled = true;
+      resetResult();
+
+      // Run Teachable Machine model on current image
+      const data = await analyzeWithTeachableMachine(currentImageDataUrl);
+
+      // UI: Hide loading
+      processingOverlay.classList.remove('active');
+      processingOverlay.style.display = 'none';
+      inspectBtn.disabled = false;
+
+      if (data) {
+        showResult(data);
+        updateDashboard(data);
+      }
+    });
+
+    function resetResult() {
+      resultCard.classList.remove('visible');
+      resultContent.innerHTML = '<p style="color: var(--text-muted);">Run an inspection to see the result here.</p>';
+    }
+
+    // ==========================================
+    // 5. TEXT-TO-SPEECH (solution voice)
+    // ==========================================
+
+    function speakSolution(text) {
+      if (!text || typeof window.speechSynthesis === 'undefined') return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.95;
+      u.pitch = 1;
+      var voices = window.speechSynthesis.getVoices();
+      if (voices.length > 0) {
+        var en = voices.find(function (v) { return v.lang.startsWith('en'); });
+        if (en) u.voice = en;
+      }
+      window.speechSynthesis.speak(u);
+    }
+
+    // ==========================================
+    // 6. DASHBOARD & VISUALIZATION
+    // ==========================================
+
+    function showResult(data) {
+      resultCard.classList.add('visible');
+      const passClass = data.pass ? 'pass' : 'fail';
+      let html = `<div class="result-badge ${passClass}">${data.pass ? 'PASS' : 'FAIL'}</div>`;
+      html += `<div class="result-confidence">${data.confidence}%</div>`;
+      html += `<div class="result-meta">${data.defectType ? 'Class: ' + data.defectType : 'No defect detected'}</div>`;
+      html += `<div class="result-action ${data.action.toLowerCase()}">Suggested action: ${data.action}</div>`;
+      if (data.allPredictions && data.allPredictions.length > 0) {
+        html += '<div class="result-meta" style="margin-top: 0.75rem; font-size: 0.85rem;">All classes: ';
+        html += data.allPredictions.map(function (p) {
+          return p.className.trim() + ' ' + (p.probability * 100).toFixed(0) + '%';
+        }).join(' · ');
+        html += '</div>';
+      }
+      var defectType = data.defectType ? data.defectType.trim() : '';
+      var solutionSpeechText = '';
+      if (defectType && DEFECT_SOLUTIONS[defectType]) {
+        var lines = DEFECT_SOLUTIONS[defectType];
+        solutionSpeechText = 'Solution for ' + defectType + '. ' + lines.join('. ');
+        lastSolutionSpeechText = solutionSpeechText;
+        html += '<div class="solution-box"><h4>Solution for ' + defectType + '</h4><ul>';
+        lines.forEach(function (line) {
+          var parts = line.split(' – ');
+          if (parts.length >= 2) {
+            html += '<li><strong>' + parts[0] + ' –</strong> ' + parts.slice(1).join(' – ') + '</li>';
+          } else {
+            html += '<li>' + line + '</li>';
+          }
+        });
+        html += '</ul><button type="button" class="btn-speak" aria-label="Listen again">🔊 Listen again</button></div>';
+      }
+      resultContent.innerHTML = html;
+      if (solutionSpeechText) speakSolution(solutionSpeechText);
+      resultContent.querySelectorAll('.btn-speak').forEach(function (btn) {
+        btn.addEventListener('click', function () { speakSolution(lastSolutionSpeechText); });
+      });
+    }
+
+    function updateDashboard(data) {
+      const source = cameraStream ? 'Camera' : 'Upload';
+
+      // Update Logs
+      inspectionLogs.unshift({
+        source: source,
+        result: data.pass ? 'PASS' : 'FAIL',
+        confidence: data.confidence + '%',
+        time: new Date().toLocaleTimeString(),
+        defectType: data.defectType || '-'
+      });
+      if (inspectionLogs.length > 20) inspectionLogs.pop();
+
+      // Update KPIs
+      kpiTotal++;
+      if (!data.pass) {
+        kpiDefects++;
+        if (data.defectType) {
+          // Normalize key to Title Case for chart consistency
+          const key = data.defectType.charAt(0).toUpperCase() + data.defectType.slice(1);
+          barChartData[key] = (barChartData[key] || 0) + 1;
+        }
+      }
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      document.getElementById('kpiTotal').textContent = kpiTotal;
+      document.getElementById('kpiDefects').textContent = kpiDefects;
+      document.getElementById('kpiRate').textContent = kpiTotal ? ((kpiDefects / kpiTotal) * 100).toFixed(1) + '%' : '0%';
+      document.getElementById('kpiHealth').textContent = kpiTotal ? (100 - (kpiDefects / kpiTotal) * 100).toFixed(0) + '%' : '0%';
+
+      // Render Bar Chart
+      const barWrap = document.getElementById('barChart');
+      const barMax = Math.max(1, Math.max.apply(null, Object.values(barChartData)));
+
+      barWrap.innerHTML = Object.keys(barChartData).map(function (k) {
+        const val = barChartData[k] || 0;
+        const pct = barMax ? (val / barMax) * 100 : 0;
+        // Map common defect types to colors, fallback to purple
+        let colorClass = 'dent';
+        const lowerK = k.toLowerCase();
+        if (lowerK.includes('scratch')) colorClass = 'scratch';
+        else if (lowerK.includes('crack')) colorClass = 'crack';
+        else if (lowerK.includes('align')) colorClass = 'misalignment';
+
+        return `
+          <div class="bar-chart-row">
+            <span class="bar-chart-label">${k}</span>
+            <div class="bar-chart-track">
+              <div class="bar-chart-fill ${colorClass}" style="width: ${pct}%"></div>
+            </div>
+            <span class="bar-chart-value">${val}</span>
+          </div>`;
+      }).join('');
+
+      // Render Logs Table
+      const tbody = document.getElementById('logsTableBody');
+      const rows = inspectionLogs.slice(0, 10).map(function (log) {
+        return `
+          <tr>
+            <td>${log.source}</td>
+            <td><span class="status-pill ${log.result.toLowerCase()}">${log.result}</span></td>
+            <td>${log.confidence}</td>
+            <td>${log.time}</td>
+          </tr>`;
+      }).join('');
+      tbody.innerHTML = rows || '<tr><td colspan="4" style="color: var(--text-muted); text-align: center;">No inspections yet.</td></tr>';
+    }
+
+    // Initialize Dashboard with dummy data (Optional)
+    function seedDashboard() {
+      barChartData = { Scratch: 2, Crack: 1, Misalignment: 1, Dent: 0 };
+      kpiTotal = 15;
+      kpiDefects = 4;
+      inspectionLogs = [
+        { source: 'Upload', result: 'PASS', confidence: '98%', time: '10:42:11' },
+        { source: 'Camera', result: 'FAIL', confidence: '88%', time: '10:41:58' },
+      ];
+      renderDashboard();
+    }
+
+    // Boot: load Teachable Machine model and seed dashboard
+    loadTeachableMachineModel();
+    seedDashboard();
+  </script>
